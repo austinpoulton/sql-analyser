@@ -1,6 +1,6 @@
 ---
 id: sa-qamo
-status: open
+status: closed
 deps: [sa-xykg]
 links: []
 created: 2026-03-25T09:02:18Z
@@ -20,3 +20,9 @@ Create PR with comprehensive description, screenshots, request review.
 - Approved by maintainer
 - Merged to main
 
+
+## Notes
+
+**2026-12-27T15:21:19Z**
+
+Merged as PR #9.

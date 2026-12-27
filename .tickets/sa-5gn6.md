@@ -1,6 +1,6 @@
 ---
 id: sa-5gn6
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-03-18T14:58:15Z
@@ -20,3 +20,9 @@ Implement wildcard detection for SELECT * and table.* patterns without inventing
 - No columns invented
 - Explicit columns still captured
 
+
+## Notes
+
+**2026-12-27T15:21:19Z**
+
+Housekeeping 2026-12-27: verified on main; 86 tests pass, 96% coverage. Merged in PR #2/#3.
