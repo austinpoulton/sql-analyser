@@ -59,6 +59,12 @@ SQL Analyser uses GitHub Actions for continuous integration and deployment. All 
 3. **License Scan** - Checks for copyleft/unknown licenses
 4. **Trivy Scan** - Comprehensive vulnerability and secret detection
 
+### Claude Review Workflow (claude-review.yml)
+
+**Triggers:** PRs to main (drafts, forks and Dependabot PRs are skipped)
+
+Claude reviews the change and posts inline comments. It needs an `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` repository secret, and skips with a warning if neither is set. Its comments are advisory.
+
 Results are uploaded to the GitHub Security tab via SARIF.
 
 ### Release Workflow (release.yml)
@@ -70,8 +76,8 @@ Results are uploaded to the GitHub Security tab via SARIF.
 2. Builds wheel and sdist with SHA256 checksums
 3. Scans built artifacts for vulnerabilities
 4. Tests installation on Python 3.12 and 3.13
-5. Publishes to TestPyPI for validation
-6. Publishes to PyPI (requires manual approval)
+5. Publishes to TestPyPI for validation (only if PyPI publishing is enabled)
+6. Publishes to PyPI (only if enabled; requires manual approval)
 7. Creates GitHub Release with changelog and artifacts
 
 See [RELEASING.md](RELEASING.md) for detailed release instructions.

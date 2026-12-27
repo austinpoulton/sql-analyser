@@ -1,6 +1,6 @@
 ---
 id: sa-i2w1
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-03-18T14:58:11Z
@@ -21,3 +21,9 @@ Handle CTEs and subqueries correctly, ensuring base tables are extracted and CTE
 - CTE aliases not in table list
 - Columns attributed to base tables
 
+
+## Notes
+
+**2026-12-27T15:21:19Z**
+
+Housekeeping 2026-12-27: verified on main; 86 tests pass, 96% coverage. Merged in PR #2/#3.

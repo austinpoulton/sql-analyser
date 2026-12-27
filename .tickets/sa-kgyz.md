@@ -1,6 +1,6 @@
 ---
 id: sa-kgyz
-status: open
+status: closed
 deps: [sa-5yn9]
 links: []
 created: 2026-03-20T07:43:38Z
@@ -18,3 +18,9 @@ Stage changes, commit with detailed message, push to feature branch
 
 Changes committed, pre-commit hooks passed
 
+
+## Notes
+
+**2026-12-27T15:21:19Z**
+
+Housekeeping 2026-12-27: verified on main; 86 tests pass, 96% coverage. Merged in PR #4; CTE joins covered by test_cte_join.

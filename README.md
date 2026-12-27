@@ -5,7 +5,7 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-> **Status: Early Development** — domain model and core analysis features are being implemented. The API below shows the target interface.
+> **Status: v0.1.0, early development** — tables, columns, relationships, metrics and rendering work today. Data type inference, column lineage and measure/dimension classification are planned: every column is currently typed `varchar`, and `output_columns` is empty.
 
 SQL Analyser parses a SQL statement via [sqlglot](https://github.com/tobymao/sqlglot) and reverse-engineers a structured specification of the query: **source tables and columns**, **relationships**, **output column lineage**, **complexity metrics**, and **measure/dimension classification** — without executing or validating the SQL.
 
@@ -13,10 +13,10 @@ SQL Analyser parses a SQL statement via [sqlglot](https://github.com/tobymao/sql
 
 - **Source data model** — base tables and columns resolved from all clauses (`SELECT`, `JOIN`, `WHERE`, `HAVING`, `ORDER BY`, `GROUP BY`); CTEs and subqueries flattened to base tables.
 - **Relationships** — extracted from explicit `JOIN` conditions and implicit joins in `WHERE` clauses.
-- **Column lineage** — maps each output alias back to its source `table.column` with transformations.
-- **Measure / dimension classification** — columns inside aggregates → measure; `GROUP BY` columns → dimension.
+- **Column lineage** *(planned)* — maps each output alias back to its source `table.column` with transformations.
+- **Measure / dimension classification** *(planned)* — columns inside aggregates → measure; `GROUP BY` columns → dimension.
 - **Complexity metrics** — AST node count, scope count, scope types.
-- **Rendering** — Mermaid ERD and DBML output via Jinja2 templates.
+- **Rendering** — Mermaid ERD, DBML and Markdown report output via Jinja2 templates.
 - **Model merging** — union multiple `DataModel` instances with type-specificity resolution.
 
 ## Example
@@ -76,25 +76,27 @@ uv sync
 uv run pytest
 ```
 
-## Target API
-
-> This is the planned interface. It may change as features are implemented.
+## Usage
 
 ```python
 import sqlglot
 from sql_analyser import analyse
 
-ast = sqlglot.parse_one(sql, dialect="ansi")
-model = analyse(ast)
+result = analyse(sqlglot.parse_one(sql))
+model = result.data_model
 
-# Render as Mermaid ERD
-print(model.to_mermaid())
+# Render as Mermaid ERD or DBML
+print(model.render_mermaid())
+print(model.render_dbml())
+
+# Full Markdown report, including metrics
+print(result.render_markdown_report(sql))
 
 # Serialise to JSON
-print(model.model_dump_json(indent=2))
+print(result.model_dump_json(indent=2))
 
 # Merge models from multiple queries
-combined = model1.merge(model2)
+combined = model.merge(other_model)
 ```
 
 ## Domain Model
@@ -134,7 +136,7 @@ We welcome contributions! Please see:
 SQL Analyser uses automated CI/CD with comprehensive security scanning:
 - **Continuous Integration**: Linting, type checking, and tests on Python 3.12/3.13 across Ubuntu/macOS/Windows
 - **Security Scanning**: Weekly dependency vulnerability scans (pip-audit), SAST (Bandit), and license compliance checks
-- **Automated Releases**: PyPI publishing via trusted publisher with TestPyPI validation
+- **Automated Releases**: GitHub Releases built from version tags, with optional PyPI publishing
 - **Dependabot**: Automated dependency update PRs
 
 See the [Security tab](../../security) for scan results.

@@ -1,6 +1,6 @@
 ---
 id: sa-kx08
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-03-18T14:57:47Z
@@ -20,3 +20,9 @@ Implement basic scope traversal, table registry, and initial tests for single-ta
 - Table names and qualified_name are correct
 - Tests run successfully
 
+
+## Notes
+
+**2026-12-27T15:21:19Z**
+
+Housekeeping 2026-12-27: verified on main; 86 tests pass, 96% coverage. Merged in PR #2/#3.

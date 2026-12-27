@@ -36,12 +36,20 @@ jobs:
       - name: Read version from CITATION.cff
         id: citation_version
         run: |
-          CITATION_VERSION=$(grep -E '^version: ' CITATION.cff | sed 's/version: "\(.*\)"/\1/')
+          CITATION_VERSION=$(grep -E '^version: ' CITATION.cff | sed -E 's/^version: *"?([^"]*)"?$/\1/')
           echo "version=$CITATION_VERSION" >> $GITHUB_OUTPUT
           echo "CITATION.cff version: $CITATION_VERSION"
 
+      - name: Read version from package
+        id: package_version
+        run: |
+          PACKAGE_VERSION=$(grep -E '^__version__ = ' src/sql_analyser/__init__.py | sed 's/__version__ = "\(.*\)"/\1/')
+          echo "version=$PACKAGE_VERSION" >> $GITHUB_OUTPUT
+          echo "__version__: $PACKAGE_VERSION"
+
       - name: Compare versions
         run: |
+          PACKAGE_VERSION="${{ steps.package_version.outputs.version }}"
           TAG_VERSION="${{ steps.tag_version.outputs.version }}"
           PYPROJECT_VERSION="${{ steps.pyproject_version.outputs.version }}"
           CITATION_VERSION="${{ steps.citation_version.outputs.version }}"
@@ -50,10 +58,11 @@ jobs:
           echo "  Tag:            $TAG_VERSION"
           echo "  pyproject.toml: $PYPROJECT_VERSION"
           echo "  CITATION.cff:   $CITATION_VERSION"
+          echo "  __version__:    $PACKAGE_VERSION"
 
-          if [ "$TAG_VERSION" != "$PYPROJECT_VERSION" ] || [ "$TAG_VERSION" != "$CITATION_VERSION" ]; then
+          if [ "$TAG_VERSION" != "$PYPROJECT_VERSION" ] || [ "$TAG_VERSION" != "$CITATION_VERSION" ] || [ "$TAG_VERSION" != "$PACKAGE_VERSION" ]; then
             echo "::error::Version mismatch detected!"
-            echo "::error::Tag version ($TAG_VERSION) does not match pyproject.toml ($PYPROJECT_VERSION) or CITATION.cff ($CITATION_VERSION)"
+            echo "::error::Tag version ($TAG_VERSION) does not match pyproject.toml ($PYPROJECT_VERSION) CITATION.cff ($CITATION_VERSION) or __version__ ($PACKAGE_VERSION)"
             exit 1
           fi
 
@@ -114,14 +123,10 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v5
 
-      - name: Install pip-audit
-        run: uv tool install pip-audit
-
-      - name: Scan wheel for vulnerabilities
+      - name: Audit runtime dependencies
         run: |
-          WHEEL_FILE=$(ls dist/*.whl | head -n 1)
-          echo "Scanning $WHEEL_FILE for vulnerabilities..."
-          uv tool run pip-audit --desc "$WHEEL_FILE"
+          uv export --frozen --no-dev --no-emit-project --format requirements-txt -o runtime.txt
+          uvx pip-audit --disable-pip --desc -r runtime.txt
 
   test-installation:
     name: Test Installation (Python ${{ matrix.python-version }})
@@ -175,8 +180,11 @@ jobs:
           print(f'✅ sql-analyser v{sql_analyser.__version__} installation test passed')
           "
 
+  # PyPI publishing is opt-in: set the repository variable PUBLISH_TO_PYPI to
+  # "true" once trusted publishing is configured (see RELEASING.md).
   publish-testpypi:
     name: Publish to TestPyPI
+    if: vars.PUBLISH_TO_PYPI == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: test-installation
@@ -233,7 +241,11 @@ jobs:
     name: Create GitHub Release
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: publish-pypi
+    needs: [test-installation, publish-testpypi, publish-pypi]
+    # Run when PyPI publishing succeeded, or was not enabled at all.
+    if: >-
+      !cancelled() && needs.test-installation.result == 'success' &&
+      (needs.publish-pypi.result == 'success' || vars.PUBLISH_TO_PYPI != 'true')
 
     steps:
       - name: Checkout code
@@ -267,6 +279,12 @@ jobs:
             CHANGELOG=$(git log ${PREV_TAG}..HEAD --pretty=format:"- %s (%h)" --no-merges)
           fi
 
+          if [ "${{ vars.PUBLISH_TO_PYPI }}" = "true" ]; then
+            PACKAGE="sql-analyser==${{ steps.version.outputs.version }}"
+          else
+            PACKAGE="git+https://github.com/${{ github.repository }}@${{ github.ref_name }}"
+          fi
+
           # Write to file to preserve formatting
           cat > release_notes.md <<EOF
           ## What's Changed
@@ -276,13 +294,13 @@ jobs:
           ## Installation
 
           \`\`\`bash
-          pip install sql-analyser==${{ steps.version.outputs.version }}
+          pip install "$PACKAGE"
           \`\`\`
 
           or with uv:
 
           \`\`\`bash
-          uv add sql-analyser==${{ steps.version.outputs.version }}
+          uv add "$PACKAGE"
           \`\`\`
 
           ## Verification

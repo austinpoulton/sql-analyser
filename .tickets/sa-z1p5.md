@@ -1,6 +1,6 @@
 ---
 id: sa-z1p5
-status: open
+status: closed
 deps: [sa-qp1j]
 links: []
 created: 2026-03-25T09:02:18Z
@@ -21,3 +21,9 @@ Complete documentation and cleanup.
 - README.md updated with badges
 - PR to main merged
 
+
+## Notes
+
+**2026-12-27T15:21:19Z**
+
+CONTRIBUTING, RELEASING, SECURITY and README badges are in place; merged in PR #9 and #10.

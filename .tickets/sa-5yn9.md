@@ -1,6 +1,6 @@
 ---
 id: sa-5yn9
-status: open
+status: closed
 deps: [sa-36l1]
 links: []
 created: 2026-03-20T07:43:35Z
@@ -18,3 +18,9 @@ Run full test suite (expect 63 passing), run mypy strict, run ruff, check covera
 
 All 63 tests passing (7/7 Phase 3), no mypy/ruff errors, coverage ≥90%
 
+
+## Notes
+
+**2026-12-27T15:21:19Z**
+
+Housekeeping 2026-12-27: verified on main; 86 tests pass, 96% coverage. Merged in PR #4. mypy passes as configured in CI; the remaining --strict errors are tracked in sa-3g3r.

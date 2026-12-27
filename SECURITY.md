@@ -21,12 +21,11 @@ SQL Analyser employs automated security scanning to detect vulnerabilities befor
 **Frequency:** Weekly (Monday 00:00 UTC) + on every PR
 **Database:** PyPA Advisory Database + OSV
 
-All Python dependencies are scanned for known CVEs (Common Vulnerabilities and Exposures). Results are uploaded to the [GitHub Security tab](../../security/code-scanning) in SARIF format.
+All Python dependencies are scanned for known CVEs (Common Vulnerabilities and Exposures). pip-audit checks the versions locked in `uv.lock` and reports in the workflow log. Trivy and Dependabot report dependency alerts in the [GitHub Security tab](../../security).
 
 **Quality Gates:**
-- **HIGH/CRITICAL vulnerabilities**: Block PR merges and releases
-- **MEDIUM vulnerabilities**: Warning only (manual review required)
-- **LOW vulnerabilities**: Informational
+- **Runtime dependencies**: Any known vulnerability fails the check and stops a release
+- **Development dependencies**: Warning only
 
 ### Static Application Security Testing (SAST)
 
@@ -71,7 +70,6 @@ Results are visible in the [GitHub Security tab](../../security/code-scanning).
 1. Navigate to the repository [Security tab](../../security)
 2. Click **Code scanning alerts**
 3. Filter by tool:
-   - `dependency-scan` - pip-audit results
    - `sast-bandit` - Bandit SAST results
    - `trivy-scan` - Trivy comprehensive scan
 
@@ -205,12 +203,12 @@ When Dependabot creates a PR:
 Before submitting a PR, run security scans locally:
 
 ```bash
-# Install security tools
-uv tool install pip-audit
+# Install Bandit
 uv tool install bandit
 
-# Scan dependencies
-uv tool run pip-audit
+# Scan the locked runtime dependencies
+uv export --frozen --no-dev --no-emit-project --format requirements-txt -o /tmp/runtime.txt
+uvx pip-audit --disable-pip -r /tmp/runtime.txt
 
 # Scan source code
 uv tool run bandit -r src/

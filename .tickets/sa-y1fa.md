@@ -22,3 +22,9 @@ Establish comprehensive CI pipeline for linting, type checking, testing, and bui
 - PR cannot be merged if checks fail
 - Workflow completes in < 5 minutes
 
+
+## Notes
+
+**2026-12-27T15:21:20Z**
+
+2026-12-27: CI jobs all work. Left: main has no branch protection, so a PR can still be merged with failing checks.

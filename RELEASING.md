@@ -4,7 +4,9 @@ This document describes the automated release process for SQL Analyser.
 
 ## Overview
 
-SQL Analyser uses an automated release workflow that builds, tests, and publishes packages to PyPI when a version tag is created. The process is fully automated after manual approval.
+Pushing a version tag builds and tests the packages, then creates a GitHub Release with them attached.
+
+**PyPI publishing is off by default.** To turn it on, complete the one-time setup below, then set the repository variable `PUBLISH_TO_PYPI` to `true` (`gh variable set PUBLISH_TO_PYPI --body true`). While it is off, the TestPyPI and PyPI steps in this document are skipped.
 
 ## Prerequisites
 
@@ -49,7 +51,7 @@ Configure trusted publishing on both PyPI and TestPyPI to enable OIDC-based auth
 
 #### 1.1 Update Version Numbers
 
-Update the version in **three** locations (they must match):
+Update the version in **four** locations (they must match):
 
 **pyproject.toml:**
 ```toml
@@ -62,6 +64,11 @@ version = "0.2.0"  # Update this
 ```yaml
 version: "0.2.0"  # Update this
 date-released: "2026-04-14"  # Update to release date
+```
+
+**src/sql_analyser/__init__.py:**
+```python
+__version__ = "0.2.0"  # Update this
 ```
 
 **Git tag:**
@@ -78,7 +85,8 @@ If you maintain a CHANGELOG.md, update it with:
 #### 1.3 Commit Version Bump
 
 ```bash
-git add pyproject.toml CITATION.cff CHANGELOG.md
+uv lock  # refresh the project version in uv.lock
+git add pyproject.toml uv.lock CITATION.cff src/sql_analyser/__init__.py CHANGELOG.md
 git commit -m "chore: Bump version to 0.2.0"
 git push origin main
 ```
@@ -131,8 +139,8 @@ The workflow executes these stages sequentially:
    - Uploads artifacts
 
 3. **Security Scan Artifacts** (~30 seconds)
-   - Scans built wheel with pip-audit
-   - **Fails if HIGH/CRITICAL vulnerabilities found**
+   - Audits the locked runtime dependencies with pip-audit
+   - **Fails if any known vulnerability is found**
 
 4. **Test Installation** (~1 minute)
    - Tests installation on Python 3.12 and 3.13
@@ -368,6 +376,7 @@ Use this checklist for each release:
 - [ ] All tests passing on main branch
 - [ ] Version updated in `pyproject.toml`
 - [ ] Version updated in `CITATION.cff`
+- [ ] Version updated in `src/sql_analyser/__init__.py`
 - [ ] `CITATION.cff` date updated
 - [ ] CHANGELOG.md updated (if applicable)
 - [ ] Version bump committed and pushed

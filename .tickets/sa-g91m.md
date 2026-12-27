@@ -19,3 +19,9 @@ Enable Dependabot, trigger manual check, verify CI runs on PRs.
 - All security checks run
 - Merge process documented
 
+
+## Notes
+
+**2026-12-27T15:21:20Z**
+
+2026-12-27: Dependabot ran weekly but never opened a PR, because the pip ecosystem ignores uv.lock. Switched to the uv ecosystem; close once a PR arrives and CI runs on it.
