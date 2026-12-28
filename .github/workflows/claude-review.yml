@@ -40,7 +40,7 @@ jobs:
 
       - name: Checkout code
         if: steps.credentials.outputs.available == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Review pull request
         if: steps.credentials.outputs.available == 'true'
